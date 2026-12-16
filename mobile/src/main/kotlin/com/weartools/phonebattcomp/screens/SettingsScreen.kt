@@ -1,13 +1,13 @@
 package com.weartools.phonebattcomp.screens
 
 import android.content.Context
-import android.view.SoundEffectConstants
-import android.view.View
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,46 +18,52 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BluetoothConnected
-import androidx.compose.material.icons.filled.EditCalendar
-import androidx.compose.material.icons.filled.FilterList
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.graphics.createBitmap
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.EditCalendar
+import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsNone
+import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.PermissionState
 import com.google.accompanist.permissions.isGranted
@@ -65,381 +71,434 @@ import com.google.android.gms.wearable.Node
 import com.weartools.phonebattcomp.MainViewModel
 import com.weartools.phonebattcomp.R
 import com.weartools.phonebattcomp.data.UserPreferences
+import com.weartools.phonebattcomp.ui.components.ConnectedWatchChipRow
 import com.weartools.phonebattcomp.utils.askForNotificationAccess
-import com.weartools.phonebattcomp.utils.openAmoledWebPage
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 fun SettingsScreen(
-    view: View,
     context: Context,
-    preferences: State<UserPreferences>,
+    preferences: UserPreferences,
     viewModel: MainViewModel,
-    isWatchConnected: State<Boolean>,
-    isWearableApiSupported: State<Boolean>,
-    commonNodesList: State<List<Node>?>,
-    connectedNodesList: State<List<Node>?>,
-    permissionStateCalendar: PermissionState
+    scope: CoroutineScope,
+    isWatchConnected: Boolean,
+    isWearableApiSupported: Boolean,
+    activeNode: Node?,
+    commonNodesList: List<Node>,
+    connectedNodesList: List<Node>,
+    permissionStateCalendar: PermissionState,
+    topBarPadding: Dp = 0.dp
 ) {
-
     val listState = rememberLazyListState()
 
-    // Calendars
-    val allCalendars by viewModel.calendarsStateFlow.collectAsState()
+    val allCalendars by viewModel.calendarsStateFlow.collectAsStateWithLifecycle()
     var openCalendars by remember { mutableStateOf(false) }
-
-    // App Filter
     var openAppFilter by remember { mutableStateOf(false) }
-
     var showCrashlyticsDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(preferences.value.crashlyticsNoticeAccepted) {
-        if (!preferences.value.crashlyticsNoticeAccepted && viewModel.isCrashlyticsAvailable) {
+    val syncEnabled = isWearableApiSupported &&
+        preferences.backgroundServiceState &&
+        commonNodesList.isNotEmpty() &&
+        isWatchConnected
+
+    LaunchedEffect(preferences.crashlyticsNoticeAccepted) {
+        if (!preferences.crashlyticsNoticeAccepted && viewModel.isCrashlyticsAvailable) {
             showCrashlyticsDialog = true
         }
     }
 
-
-    Column(Modifier.fillMaxSize()) {
-        // Show the top app bar on top level destinations.
-        //val destination = appState.currentTopLevelDestination
-        //if (destination != null) {
-        CenterAlignedTopAppBar(
-            title = { Text(fontWeight = FontWeight.Medium, text = "Settings") },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-            )
-        )
-
-        LazyColumn(
-            state = listState,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier
-                .fillMaxSize()
-
-        ) {
-
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(0.9f).padding(bottom = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                )
-                {
-                    Icon(
-                        modifier = Modifier.padding(end = 8.dp).size(18.dp),
-                        imageVector = if (isWatchConnected.value.not()) Icons.Filled.BluetoothConnected
-                        else Icons.Filled.BluetoothConnected,
-                        contentDescription = "StatusIcon",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        text = if (isWearableApiSupported.value.not()) "Wearable API not supported"
-                        else if (isWatchConnected.value.not()) "Disconnected"
-                        else  "Connected  •  "+"${connectedNodesList.value?.joinToString(", ") {it.displayName}}"
-                    )
+    LazyColumn(
+        state = listState,
+        contentPadding = PaddingValues(
+            start = 16.dp,
+            top = topBarPadding + 8.dp,
+            end = 16.dp,
+            bottom = 148.dp
+        ),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize()
+    ) {
+        item {
+            ConnectedWatchChipRow(
+                isWearableApiSupported = isWearableApiSupported,
+                isWatchConnected = isWatchConnected,
+                activeNode = activeNode,
+                compatibleNodes = commonNodesList,
+                allConnectedNodes = connectedNodesList,
+                context = context,
+                viewModel = viewModel,
+                onRefreshClick = {
+                    scope.launch {
+                        viewModel.findAllWearDevices()
+                    }
                 }
-            }
-            item {
-                ElevatedCard(
-                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
+            )
+        }
+
+        // Section 1: Background Service & Permissions
+        item {
+            SettingsSectionHeader(title = stringResource(R.string.settings_section_service))
+            Spacer(modifier = Modifier.height(8.dp))
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = colorScheme.surfaceContainer
+                )
+            ) {
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .padding(bottom = 20.dp, top = 10.dp)
-                ){
-                    // Background Service
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 18.dp)
+                ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column(
-                            modifier = Modifier.weight(0.8f)
-                        ) {
+                        Icon(
+                            imageVector = Icons.Rounded.NotificationsActive,
+                            contentDescription = null,
+                            tint = if (preferences.backgroundServiceState) colorScheme.primary else colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
+                                text = stringResource(R.string.settings_bg_service_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium,
-                                text = "Background Service")
+                                fontWeight = FontWeight.SemiBold,
+                                color = colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
                             Text(
+                                text = stringResource(R.string.settings_bg_service_desc),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.Gray,
-                                fontWeight = FontWeight.Medium,
-                                text = "Important - Notifications Access required")
+                                color = colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Surface(
+                                color = if (preferences.backgroundServiceState) {
+                                    colorScheme.primary.copy(alpha = 0.14f)
+                                } else {
+                                    colorScheme.errorContainer.copy(alpha = 0.8f)
+                                },
+                                shape = RoundedCornerShape(50)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (preferences.backgroundServiceState) {
+                                            Icons.Rounded.CheckCircle
+                                        } else {
+                                            Icons.Rounded.WarningAmber
+                                        },
+                                        contentDescription = null,
+                                        tint = if (preferences.backgroundServiceState) {
+                                            colorScheme.primary
+                                        } else {
+                                            colorScheme.onErrorContainer
+                                        },
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(
+                                            if (preferences.backgroundServiceState) {
+                                                R.string.settings_bg_service_active
+                                            } else {
+                                                R.string.settings_bg_service_inactive
+                                            }
+                                        ),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (preferences.backgroundServiceState) {
+                                            colorScheme.primary
+                                        } else {
+                                            colorScheme.onErrorContainer
+                                        }
+                                    )
+                                }
+                            }
                         }
+                        Spacer(modifier = Modifier.width(12.dp))
                         Switch(
-                            modifier = Modifier.weight(0.2f),
-                            checked = preferences.value.backgroundServiceState,
+                            checked = preferences.backgroundServiceState,
                             onCheckedChange = {
                                 viewModel.isMyNotificationsServiceRunning(context)
                                 context.askForNotificationAccess()
-                        }
+                            }
                         )
                     }
-                    // Notifications Sync Switch
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(0.8f)
-                        ) {
-                            Text(
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium,
-                                text = "Notifications Sync")
-                            Text(
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.Gray,
-                                text = "Only for Phone Notifications Complication")
+                }
+            }
+        }
+
+        // Section 2: Complication Sync
+        item {
+            SettingsSectionHeader(title = stringResource(R.string.settings_section_sync))
+            Spacer(modifier = Modifier.height(8.dp))
+            ElevatedCard(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.elevatedCardColors(
+                    containerColor = colorScheme.surfaceContainer
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 18.dp)
+                ) {
+                    // Notifications Sync
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.NotificationsNone,
+                        title = stringResource(R.string.settings_notifications_sync_title),
+                        subtitle = stringResource(R.string.settings_notifications_sync_desc),
+                        checked = preferences.notificationsSync,
+                        enabled = syncEnabled,
+                        onCheckedChange = { enabled ->
+                            viewModel.setNotificationsSyncState(enabled)
                         }
-                        Switch(
-                            modifier = Modifier.weight(0.2f),
-                            enabled = isWearableApiSupported.value && preferences.value.backgroundServiceState && commonNodesList.value.isNullOrEmpty().not() && isWatchConnected.value,
-                            checked = preferences.value.notificationsSync,
-                            onCheckedChange = {
-                            if (it){
-                                viewModel.setNotificationsSyncState(true)
-                            }
-                            else {
-                                viewModel.setNotificationsSyncState(false)
-                            }
-                        })
-                    }
-                    if (preferences.value.notificationsSync) {
+                    )
+
+                    AnimatedVisibility(visible = preferences.notificationsSync) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 2.dp),
-                            horizontalArrangement = Arrangement.Start,
-                            verticalAlignment = Alignment.CenterVertically
+                                .padding(top = 12.dp, start = 38.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            OutlinedButton(
+                            FilledTonalButton(
                                 onClick = {
                                     viewModel.fetchInstalledApps(context)
                                     openAppFilter = true
                                 },
-                                enabled = isWearableApiSupported.value && preferences.value.backgroundServiceState && isWatchConnected.value
+                                enabled = isWearableApiSupported && preferences.backgroundServiceState && isWatchConnected,
+                                shape = RoundedCornerShape(50),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.FilterList,
-                                    contentDescription = "Filter Apps",
+                                    imageVector = Icons.Rounded.FilterList,
+                                    contentDescription = null,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Filter Apps")
+                                Text(
+                                    text = stringResource(R.string.settings_filter_apps),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                            if (preferences.disabledAppPackages.isNotEmpty()) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.settings_filter_apps_count,
+                                        preferences.disabledAppPackages.size
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
-                    // Media Playback Sync Switch
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(0.8f)
-                        ) {
-                            Text(
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium,
-                                text = "Media Playback Sync")
-                            Text(
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.Gray,
-                                text = "Now Playing Complication support")
-                        }
-                        Switch(
-                            modifier = Modifier.weight(0.2f),
-                            enabled = isWearableApiSupported.value && preferences.value.backgroundServiceState && commonNodesList.value.isNullOrEmpty().not() && isWatchConnected.value,
-                            checked = preferences.value.mediaPlaybackSync,
-                            onCheckedChange = {
-                                if (it){
-                                    viewModel.setMediaPlaybackSyncState(true)
-                                }
-                                else {
-                                    viewModel.setMediaPlaybackSyncState(false)
-                                }
-                            })
-                    }
-                    // Calendar Events Sync Switch
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(0.8f)
-                        ) {
-                            Text(
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium,
-                                text = "Calendar Events Sync")
-                            Text(
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.Gray,
-                                text = "Upcoming Event & Event Timer Complication")
-                        }
 
-                        Switch(
-                            modifier = Modifier.weight(0.2f),
-                            enabled = isWearableApiSupported.value && preferences.value.backgroundServiceState && commonNodesList.value.isNullOrEmpty().not() && isWatchConnected.value,
-                            checked = preferences.value.calendarSync,
-                            onCheckedChange = {
-                                if (it){
-                                    if (permissionStateCalendar.status.isGranted){
-                                        viewModel.saveAllCalendarsOnEnabled(context)
-                                        viewModel.setCalendarSyncState(true)
-                                        viewModel.changeCalendarContentObserver(true, context)
-                                    }
-                                    else permissionStateCalendar.launchPermissionRequest()
-                                }
-                                else {
-                                    viewModel.setCalendarSyncState(false)
-                                    viewModel.changeCalendarContentObserver(false, context)
-                                }
-                            })
-                    }
-                    OutlinedButton(
-                        modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
-                        enabled = isWearableApiSupported.value && preferences.value.calendarSync && commonNodesList.value.isNullOrEmpty().not() && isWatchConnected.value,
-                        onClick = {
-                            viewModel.fetchCalendars(context)
-                            openCalendars=openCalendars.not()
-                            view.playSoundEffect(SoundEffectConstants.CLICK)
+                    Spacer(modifier = Modifier.height(16.dp))
+                    HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.45f))
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Media Playback Sync
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.MusicNote,
+                        title = stringResource(R.string.settings_media_sync_title),
+                        subtitle = stringResource(R.string.settings_media_sync_desc),
+                        checked = preferences.mediaPlaybackSync,
+                        enabled = syncEnabled,
+                        onCheckedChange = { enabled ->
+                            viewModel.setMediaPlaybackSyncState(enabled)
                         }
-                    ) {
-                        Icon(
-                            modifier = Modifier.padding(end = 8.dp),
-                            imageVector = Icons.Filled.EditCalendar,
-                            contentDescription = null,
-                        )
-                        Text(
-                            fontWeight = FontWeight.Medium,
-                            style = MaterialTheme.typography.bodyMedium,
-                            text = stringResource(id = R.string.calendars)
-                        )
-                    }
-                    // Crashlytics Toggle
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(0.8f)
+                    )
+
+                    Spacer(modifier = Modifier.height(16.dp))
+                    HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.45f))
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Calendar Events Sync
+                    SettingsToggleRow(
+                        icon = Icons.Rounded.CalendarMonth,
+                        title = stringResource(R.string.settings_calendar_sync_title),
+                        subtitle = stringResource(R.string.settings_calendar_sync_desc),
+                        checked = preferences.calendarSync,
+                        enabled = syncEnabled,
+                        onCheckedChange = { enabled ->
+                            if (enabled) {
+                                if (permissionStateCalendar.status.isGranted) {
+                                    viewModel.saveAllCalendarsOnEnabled(context)
+                                    viewModel.setCalendarSyncState(true)
+                                    viewModel.changeCalendarContentObserver(true, context)
+                                } else {
+                                    permissionStateCalendar.launchPermissionRequest()
+                                }
+                            } else {
+                                viewModel.setCalendarSyncState(false)
+                                viewModel.changeCalendarContentObserver(false, context)
+                            }
+                        }
+                    )
+
+                    AnimatedVisibility(visible = preferences.calendarSync) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp, start = 38.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text(
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium,
-                                text = stringResource(id = R.string.crash_reports))
-                            Text(
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium,
-                                color = Color.Gray,
-                                text = "Help us identify and fix issues")
+                            FilledTonalButton(
+                                enabled = isWearableApiSupported && preferences.calendarSync && commonNodesList.isNotEmpty() && isWatchConnected,
+                                onClick = {
+                                    viewModel.fetchCalendars(context)
+                                    openCalendars = true
+                                },
+                                shape = RoundedCornerShape(50),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.EditCalendar,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(id = R.string.calendars),
+                                    style = MaterialTheme.typography.labelLarge
+                                )
+                            }
+                            if (preferences.syncedCalendars.isNotEmpty()) {
+                                Text(
+                                    text = stringResource(
+                                        R.string.settings_calendars_count,
+                                        preferences.syncedCalendars.size
+                                    ),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
-                        Switch(
-                            modifier = Modifier.weight(0.2f),
-                            enabled = viewModel.isCrashlyticsAvailable,
-                            checked = preferences.value.crashlytics && viewModel.isCrashlyticsAvailable,
-                            onCheckedChange = { viewModel.setCrashlytics(it) }
-                        )
                     }
                 }
-
             }
-            item { TextButton(
-                modifier = Modifier
-                    .padding(top = 20.dp, bottom = 40.dp)
-                    .wrapContentSize(),
-                onClick = { context.openAmoledWebPage() }) {
-                Text(
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    fontStyle = FontStyle.Italic,
-                    text = stringResource(id = R.string.website),
-                    color = Color.Gray)
-            } }
         }
-        if (openCalendars){
-            BasicAlertDialog(
-                onDismissRequest = {
-                    viewModel.changeCalendarContentObserver(true, context)
-                    openCalendars = false
-                    return@BasicAlertDialog
-                }
-            ) {
-                Surface(
-                    modifier = Modifier.wrapContentWidth().wrapContentHeight(),
-                    shape = MaterialTheme.shapes.large,
-                    tonalElevation = 3.dp
+
+        // Section 3: Diagnostics
+        if (viewModel.isCrashlyticsAvailable) {
+            item {
+                SettingsSectionHeader(title = stringResource(R.string.settings_section_diagnostics))
+                Spacer(modifier = Modifier.height(8.dp))
+                ElevatedCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.elevatedCardColors(
+                        containerColor = colorScheme.surfaceContainer
+                    )
                 ) {
-                    LazyColumn(
-                        modifier = Modifier.padding(16.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 18.dp)
                     ) {
-                        item {
-                            Text(
-                                modifier = Modifier.padding(bottom = 8.dp),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Medium,
-                                text = "Select calendars to sync"
-                            )
-                        }
-                        item { HorizontalDivider(color=Color.DarkGray) }
-                        items(allCalendars.size) {
+                        SettingsToggleRow(
+                            icon = Icons.Rounded.BugReport,
+                            title = stringResource(id = R.string.crash_reports),
+                            subtitle = stringResource(id = R.string.settings_crash_reports_desc),
+                            checked = preferences.crashlytics && viewModel.isCrashlyticsAvailable,
+                            enabled = viewModel.isCrashlyticsAvailable,
+                            onCheckedChange = { enabled ->
+                                viewModel.setCrashlytics(enabled)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // Calendar selection dialog
+    if (openCalendars) {
+        BasicAlertDialog(
+            onDismissRequest = {
+                viewModel.changeCalendarContentObserver(true, context)
+                openCalendars = false
+            }
+        ) {
+            Surface(
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .wrapContentHeight(),
+                shape = RoundedCornerShape(28.dp),
+                color = colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp
+            ) {
+                Column(modifier = Modifier.padding(24.dp)) {
+                    Text(
+                        text = stringResource(R.string.settings_select_calendars_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .heightIn(max = 320.dp)
+                            .padding(vertical = 8.dp)
+                    ) {
+                        items(allCalendars.size) { index ->
+                            val calendar = allCalendars[index]
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 4.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(allCalendars[it].displayName)
+                                Text(
+                                    text = calendar.displayName,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
                                 Checkbox(
-                                    checked = allCalendars[it] in preferences.value.syncedCalendars,
+                                    checked = calendar in preferences.syncedCalendars,
                                     onCheckedChange = { checked ->
-                                        if (checked){
-                                            viewModel.addSyncedCalendar(allCalendars[it])
-                                        }
-                                        else {
-                                            viewModel.removeSyncedCalendar(allCalendars[it])
+                                        if (checked) {
+                                            viewModel.addSyncedCalendar(calendar)
+                                        } else {
+                                            viewModel.removeSyncedCalendar(calendar)
                                         }
                                     }
                                 )
                             }
-
                         }
-                        item { Spacer(modifier = Modifier.height(8.dp)) }
-                        item {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                TextButton(
-                                    onClick = {
-                                        viewModel.changeCalendarContentObserver(true, context)
-                                        openCalendars = false
-                                    }
-                                ) {
-                                    Text("Confirm")
-                                }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        Button(
+                            onClick = {
+                                viewModel.changeCalendarContentObserver(true, context)
+                                openCalendars = false
                             }
+                        ) {
+                            Text(stringResource(R.string.action_confirm))
                         }
                     }
                 }
@@ -447,25 +506,31 @@ fun SettingsScreen(
         }
     }
 
+    // Crashlytics consent dialog
     if (showCrashlyticsDialog) {
         BasicAlertDialog(
             onDismissRequest = { showCrashlyticsDialog = false }
         ) {
             Surface(
-                modifier = Modifier.wrapContentWidth().wrapContentHeight(),
-                shape = MaterialTheme.shapes.large,
-                tonalElevation = 3.dp
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .wrapContentHeight(),
+                shape = RoundedCornerShape(28.dp),
+                color = colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(24.dp)) {
                     Text(
                         text = stringResource(id = R.string.crashlytics_title),
                         style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.onSurface
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(14.dp))
                     Text(
                         text = stringResource(id = R.string.crashlytics_message),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colorScheme.onSurfaceVariant
                     )
                     Spacer(modifier = Modifier.height(24.dp))
                     Row(
@@ -476,13 +541,14 @@ fun SettingsScreen(
                             viewModel.setCrashlytics(false)
                             showCrashlyticsDialog = false
                         }) {
-                            Text("Not now")
+                            Text(stringResource(R.string.action_not_now))
                         }
-                        TextButton(onClick = {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Button(onClick = {
                             viewModel.setCrashlytics(true)
                             showCrashlyticsDialog = false
                         }) {
-                            Text("Enable")
+                            Text(stringResource(R.string.action_enable))
                         }
                     }
                 }
@@ -490,10 +556,11 @@ fun SettingsScreen(
         }
     }
 
+    // App Notification Filter dialog
     if (openAppFilter) {
-        val installedApps by viewModel.installedAppsStateFlow.collectAsState()
-        var tempDisabledApps by remember(preferences.value.disabledAppPackages) {
-            mutableStateOf(preferences.value.disabledAppPackages)
+        val installedApps by viewModel.installedAppsStateFlow.collectAsStateWithLifecycle()
+        var tempDisabledApps by remember(preferences.disabledAppPackages) {
+            mutableStateOf(preferences.disabledAppPackages)
         }
         val allSelected = installedApps.isNotEmpty() && installedApps.none { tempDisabledApps.contains(it.packageName) }
 
@@ -501,24 +568,27 @@ fun SettingsScreen(
             onDismissRequest = { openAppFilter = false }
         ) {
             Surface(
-                modifier = Modifier.wrapContentWidth().wrapContentHeight(),
-                shape = MaterialTheme.shapes.large,
-                tonalElevation = 3.dp
+                modifier = Modifier
+                    .wrapContentWidth()
+                    .wrapContentHeight(),
+                shape = RoundedCornerShape(28.dp),
+                color = colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp
             ) {
                 Column(
-                    modifier = Modifier.padding(16.dp).fillMaxWidth()
+                    modifier = Modifier
+                        .padding(24.dp)
+                        .fillMaxWidth()
                 ) {
-                    // Fixed Title
                     Text(
-                        modifier = Modifier.padding(bottom = 8.dp),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Medium,
-                        text = "Filter App Notifications"
+                        text = stringResource(R.string.settings_filter_apps_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.onSurface
                     )
-                    HorizontalDivider(color = Color.DarkGray)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.6f))
 
-                    // Fixed Select All Row
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -527,9 +597,12 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = if (allSelected) "Unselect All" else "Select All",
+                            text = stringResource(
+                                if (allSelected) R.string.settings_unselect_all else R.string.settings_select_all
+                            ),
                             style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            color = colorScheme.onSurface
                         )
                         Checkbox(
                             checked = allSelected,
@@ -542,13 +615,13 @@ fun SettingsScreen(
                             }
                         )
                     }
-                    HorizontalDivider(color = Color.DarkGray)
+                    HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.6f))
 
-                    // Scrollable App List
                     LazyColumn(
                         modifier = Modifier
                             .weight(1f, fill = false)
-                            .heightIn(max = 350.dp)
+                            .heightIn(max = 340.dp)
+                            .padding(vertical = 4.dp)
                     ) {
                         items(installedApps.size) { index ->
                             val app = installedApps[index]
@@ -562,13 +635,15 @@ fun SettingsScreen(
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(0.8f)
+                                    modifier = Modifier.weight(1f)
                                 ) {
                                     AppDrawableImage(drawable = app.icon, appName = app.appName)
                                     Text(
                                         text = app.appName,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        maxLines = 1
+                                        color = colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                                 Checkbox(
@@ -585,32 +660,87 @@ fun SettingsScreen(
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
 
-                    // Fixed Action Buttons
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         TextButton(
-                            onClick = { openAppFilter = false }
+                            onClick = {
+                                openAppFilter = false
+                            }
                         ) {
-                            Text("Dismiss")
+                            Text(stringResource(R.string.action_dismiss))
                         }
                         Spacer(modifier = Modifier.width(8.dp))
-                        TextButton(
+                        Button(
                             onClick = {
                                 viewModel.setDisabledAppPackages(tempDisabledApps)
                                 openAppFilter = false
                             }
                         ) {
-                            Text("Confirm")
+                            Text(stringResource(R.string.action_confirm))
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SettingsSectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = colorScheme.primary,
+        modifier = Modifier.padding(start = 8.dp)
+    )
+}
+
+@Composable
+private fun SettingsToggleRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (enabled && checked) colorScheme.primary else colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = if (enabled) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.55f)
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (enabled) colorScheme.onSurfaceVariant else colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Switch(
+            enabled = enabled,
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
     }
 }
 
@@ -629,7 +759,9 @@ fun AppDrawableImage(drawable: Drawable?, appName: String) {
         Image(
             bitmap = it,
             contentDescription = appName,
-            modifier = Modifier.padding(end = 8.dp).size(24.dp)
+            modifier = Modifier
+                .padding(end = 10.dp)
+                .size(26.dp)
         )
     }
 }

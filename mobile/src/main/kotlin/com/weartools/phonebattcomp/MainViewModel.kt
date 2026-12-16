@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentValues.TAG
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.os.BatteryManager
@@ -12,6 +13,7 @@ import android.os.Build
 import android.util.Log
 import androidx.concurrent.futures.await
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import androidx.datastore.core.DataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,7 +25,6 @@ import com.google.android.gms.wearable.DataClient
 import com.google.android.gms.wearable.Node
 import com.google.android.gms.wearable.NodeClient
 import com.google.android.gms.wearable.PutDataMapRequest
-import com.google.android.play.core.review.ReviewManager
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.weartools.phonebattcomp.data.CalendarInfo
 import com.weartools.phonebattcomp.data.UserPreferences
@@ -44,13 +45,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
-import androidx.core.net.toUri
 import kotlin.time.Duration.Companion.milliseconds
 
 
@@ -77,16 +77,13 @@ class MainViewModel @Inject constructor(
 
     val isCrashlyticsAvailable = BuildConfig.CRASHLYTICS_AVAILABLE
 
-    private lateinit var reviewManager: ReviewManager
-
     private var wearNodesWithApp: Set<Node>? = null
 
     // Method to handle capability changes
     fun onCapabilityChanged(capabilityInfo: CapabilityInfo) {
         Log.d("CAPABILITY", "Capability changed: ${capabilityInfo.name}")
-        // Handle the logic in ViewModel (e.g., finding wear devices)
         viewModelScope.launch {
-            findAllWearDevices()
+            findAllWearDevices(silent = true)
         }
     }
 
@@ -95,6 +92,7 @@ class MainViewModel @Inject constructor(
     private val watchAvailableStateMutableStateFlow = MutableStateFlow(value = false)
     private val connectedNodesMutableStateFlow = MutableStateFlow(emptyList<Node>())
     private val commonNodesMutableStateFlow = MutableStateFlow(emptyList<Node>())
+    private val _selectedWearNodeId = MutableStateFlow<String?>(null)
     private val isWearableApiSupportedMutableStateFlow = MutableStateFlow(value = true)
 
     // Backing property to hold the mutable state of the calendar list
@@ -106,23 +104,40 @@ class MainViewModel @Inject constructor(
     val watchAvailableStateStateFlow: StateFlow<Boolean> = watchAvailableStateMutableStateFlow.asStateFlow()
     val connectedNodesStateFlow: StateFlow<List<Node>?> = connectedNodesMutableStateFlow.asStateFlow()
     val commonNodesStateFlow: StateFlow<List<Node>?> = commonNodesMutableStateFlow.asStateFlow()
+    val selectedWearNode: StateFlow<Node?> = combine(
+        commonNodesMutableStateFlow,
+        _selectedWearNodeId
+    ) { nodes, selectedId ->
+        if (nodes.isEmpty()) null
+        else nodes.firstOrNull { it.id == selectedId } ?: nodes.first()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val isWearableApiSupportedStateFlow: StateFlow<Boolean> = isWearableApiSupportedMutableStateFlow.asStateFlow()
 
     var message: String = ""
 
-    private fun setMessageShown(){
+    private fun setMessageShown() {
         viewModelScope.launch {
             _isMessageShown.emit(true)
         }
     }
 
-    fun openPlayStoreOnWear(context: Context) {
+    fun selectWearNode(nodeId: String) {
+        _selectedWearNodeId.value = nodeId
+    }
+
+    fun refreshWatchConnection() {
+        viewModelScope.launch {
+            findAllWearDevices(silent = true)
+        }
+    }
+
+    fun openPlayStoreOnWear(context: Context, targetNodeId: String? = null) {
         viewModelScope.launch {
             val intent = Intent(Intent.ACTION_VIEW)
                 .addCategory(Intent.CATEGORY_BROWSABLE)
                 .setData(BuildConfig.PLAY_STORE_APP_URI.toUri())
             try {
-                remoteActivityHelper.startRemoteActivity(targetIntent = intent,targetNodeId = null).await()
+                remoteActivityHelper.startRemoteActivity(targetIntent = intent, targetNodeId = targetNodeId).await()
                 message = context.getString(R.string.toast_check_wearable)
                 _isMessageShown.emit(true)
             } catch (_: CancellationException) {
@@ -134,120 +149,130 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    suspend fun findAllWearDevices() {
-
+    suspend fun findAllWearDevices(silent: Boolean = false) {
         loaderStateMutableStateFlow.value = true
         try {
             val connectedNodes = nodeClient.connectedNodes.await()
 
             withContext(Dispatchers.Main) {
                 connectedNodesMutableStateFlow.value = connectedNodes
-                delay(1_000L.milliseconds)
-                updateUI()
+                if (!silent) {
+                    delay(600L.milliseconds)
+                }
+                updateUI(silent = silent)
             }
         } catch (_: CancellationException) {
-            // Request was canceled normally
             loaderStateMutableStateFlow.value = false
         } catch (t: Throwable) {
             loaderStateMutableStateFlow.value = false
             if (t is ApiException && t.statusCode == 17) {
                 isWearableApiSupportedMutableStateFlow.value = false
-                message = "Wearable API is not supported on this device."
-            } else {
+                if (!silent) {
+                    message = "Wearable API is not supported on this device."
+                    _isMessageShown.emit(true)
+                }
+            } else if (!silent) {
                 message = "Node request failed to return any results."
+                _isMessageShown.emit(true)
             }
-            _isMessageShown.emit(true)
         }
     }
 
     private fun findWearDevicesWithApp() {
         Log.d(TAG, "findWearDevicesWithApp()")
-        try {
-            val capabilityInfoTask = capabilityClient.getCapability(BuildConfig.CAPABILITY_WEAR_APP, CapabilityClient.FILTER_ALL)
+        viewModelScope.launch {
+            try {
+                val capabilityInfo = capabilityClient
+                    .getCapability(BuildConfig.CAPABILITY_WEAR_APP, CapabilityClient.FILTER_ALL)
+                    .await()
 
-            capabilityInfoTask.addOnCompleteListener { task ->
-                if (task.isSuccessful) {
-                    Log.d(TAG, "Capability request succeeded.")
-                    wearNodesWithApp = task.result.nodes
+                Log.d(TAG, "Capability request succeeded (${capabilityInfo.nodes.size} nodes).")
+                wearNodesWithApp = capabilityInfo.nodes
 
-                    // Find common nodes
-                    val commonNodes = wearNodesWithApp?.filter {
-                        it in (connectedNodesStateFlow.value?.toSet() ?: emptySet())
+                val connectedSet = connectedNodesStateFlow.value?.toSet() ?: emptySet()
+                val commonNodes = wearNodesWithApp?.filter { it in connectedSet }.orEmpty()
+                commonNodesMutableStateFlow.value = commonNodes
+
+                if (commonNodes.isNotEmpty()) {
+                    WearListener.sendBatteryInfoToWatch(
+                        level = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
+                        isCharging = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS) == BatteryManager.BATTERY_STATUS_CHARGING,
+                        forceUpdate = true,
+                        dataClient = dataClient,
+                        batteryManager = batteryManager,
+                    )
+                    if (preferences.value.notificationsSync) {
+                        ServiceCommunication.sendToWatchFlow.emit(Unit)
                     }
-                    if (!commonNodes.isNullOrEmpty()) {
-                        commonNodesMutableStateFlow.value = commonNodes
-                        WearListener.sendBatteryInfoToWatch(
-                            level = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
-                            isCharging = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS) == BatteryManager.BATTERY_STATUS_CHARGING,
-                            forceUpdate = true,
-                            dataClient = dataClient,
-                            batteryManager = batteryManager,
-                        )
-                        if (preferences.value.notificationsSync){
-                            viewModelScope.launch {
-                                ServiceCommunication.sendToWatchFlow.emit(Unit)
-                            }
-                        }
-                    }else {
-                        commonNodesMutableStateFlow.value = emptyList()
-                    }
-                    loaderStateMutableStateFlow.value = false
-                } else {
-                    val exception = task.exception
-                    if (exception is ApiException && exception.statusCode == 17) {
-                        isWearableApiSupportedMutableStateFlow.value = false
-                    }
-                    Log.d(TAG, "Capability request failed to return any results.")
-                    loaderStateMutableStateFlow.value = false
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (e is ApiException && e.statusCode == 17) {
+                    isWearableApiSupportedMutableStateFlow.value = false
+                }
+                Log.e(TAG, "Capability request failed: ${e.message}")
+            } finally {
+                loaderStateMutableStateFlow.value = false
             }
-        } catch (e: Exception) {
-            if (e is ApiException && e.statusCode == 17) {
-                isWearableApiSupportedMutableStateFlow.value = false
-            }
-            Log.e(TAG, "Capability request failed: ${e.message}")
-            loaderStateMutableStateFlow.value = false
         }
     }
 
     @SuppressLint("StringFormatInvalid")
-    private fun updateUI() {
+    private fun updateUI(silent: Boolean = false) {
         val allConnectedNodes = connectedNodesStateFlow.value
         when {
             allConnectedNodes.isNullOrEmpty() -> {
                 loaderStateMutableStateFlow.value = false
                 watchAvailableStateMutableStateFlow.value = false
                 commonNodesMutableStateFlow.value = emptyList()
-                message = "No wearable devices found…"
-                setMessageShown()
+                if (!silent) {
+                    message = "No wearable devices found…"
+                    setMessageShown()
+                }
             }
             else -> {
                 watchAvailableStateMutableStateFlow.value = true
-                message = "Wearable connected: ${allConnectedNodes.joinToString(", ") {it.displayName}}"
-                setMessageShown()
+                if (!silent) {
+                    message = "Wearable connected: ${allConnectedNodes.joinToString(", ") { it.displayName }}"
+                    setMessageShown()
+                }
                 findWearDevicesWithApp()
             }
         }
     }
 
     fun showRateDialog(context: Context) {
-        reviewManager = ReviewManagerFactory.create(context)
-        val request = reviewManager.requestReviewFlow()
-        request.addOnCompleteListener { task ->
-            if (task.isSuccessful) {
-                // We got the ReviewInfo object
-                val reviewInfo = task.result
-                val flow = reviewManager.launchReviewFlow(context as Activity, reviewInfo)
-                flow.addOnCompleteListener {
-                    context.startActivity(
-                        Intent(
-                            Intent.ACTION_VIEW,
-                            "market://details?id=${context.packageName}".toUri()
-                        )
-                    )
+        val activity = context.findActivity()
+        viewModelScope.launch {
+            try {
+                if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+                    val reviewManager = ReviewManagerFactory.create(activity)
+                    val reviewInfo = reviewManager.requestReviewFlow().await()
+                    if (!activity.isFinishing && !activity.isDestroyed) {
+                        reviewManager.launchReviewFlow(activity, reviewInfo).await()
+                    }
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "In-app review flow skipped: ${e.message}")
+            }
+            runCatching {
+                context.startActivity(
+                    Intent(
+                        Intent.ACTION_VIEW,
+                        "market://details?id=${context.packageName}".toUri()
+                    )
+                )
             }
         }
+    }
+
+    private tailrec fun Context.findActivity(): Activity? = when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
     }
 
     fun activateBatterySync(context: Context) {

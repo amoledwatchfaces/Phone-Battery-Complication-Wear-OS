@@ -26,6 +26,25 @@ fun Context.openPlayStorePortfolio() {
         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/dev?id=5591589606735981545")))
     }
 }
+
+fun Context.openCatalogApp() {
+    val catalogPackage = "com.amoledwatchfaces.catalog"
+    val launchIntent = packageManager.getLaunchIntentForPackage(catalogPackage)
+    if (launchIntent != null) {
+        startActivity(launchIntent)
+        return
+    }
+    try {
+        startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$catalogPackage"))
+                .setPackage("com.android.vending")
+        )
+    } catch (e: ActivityNotFoundException) {
+        startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$catalogPackage"))
+        )
+    }
+}
 fun Context.openFacebookSocialLink() {
     try {
         startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.social_facebook))))

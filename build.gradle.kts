@@ -2,10 +2,10 @@ import java.nio.file.Files
 
 plugins {
     id ("com.android.application") version ("9.4.0") apply false
-    id ("org.jetbrains.kotlin.android") version ("2.4.10") apply false
-    id ("org.jetbrains.kotlin.plugin.compose") version ("2.4.10") apply false
+    id ("org.jetbrains.kotlin.android") version ("2.4.21") apply false
+    id ("org.jetbrains.kotlin.plugin.compose") version ("2.4.21") apply false
     id ("org.jetbrains.kotlin.plugin.parcelize") version ("2.3.10") apply false
-    id ("com.google.dagger.hilt.android") version ("2.60.1") apply false
+    id ("com.google.dagger.hilt.android") version ("2.61") apply false
     id ("com.google.devtools.ksp") version ("2.3.4") apply false
     id ("com.google.gms.google-services") version ("4.5.0") apply false
     id ("com.google.firebase.crashlytics") version ("3.0.7") apply false
@@ -14,12 +14,12 @@ plugins {
 buildscript {
 
     /** Set version for wear & mobile modules **/
-    extra.set("versionCode", 10000602)
-    extra.set("versionName", "6.0.2")
+    extra.set("versionCode", 10000603)
+    extra.set("versionName", "6.0.3")
 
     dependencies {
-        classpath ("com.android.tools.build:gradle:9.4.1")
-        classpath ("org.jetbrains.kotlin:kotlin-serialization:2.4.10")
+        classpath ("com.android.tools.build:gradle:9.5.3")
+        classpath ("org.jetbrains.kotlin:kotlin-serialization:2.4.21")
     }
     repositories {
         google()

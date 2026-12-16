@@ -70,6 +70,7 @@ class MobileListener : WearableListenerService() {
         val frozenDataEvents = dataEvents.map {
             it.freeze()
         }
+        dataEvents.release()
 
         frozenDataEvents.forEach { dataEvent ->
 
@@ -152,8 +153,6 @@ class MobileListener : WearableListenerService() {
             }
                 else -> { Log.e(TAG, "Unknown data event Type = " + dataEvent.type) }
             }
-            /** Release dataEvents after processing them */
-            dataEvents.release()
         }
     }
 

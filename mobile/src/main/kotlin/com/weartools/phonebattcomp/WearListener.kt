@@ -75,6 +75,7 @@ class WearListener : WearableListenerService() {
         val frozenDataEvents = dataEvents.map {
             it.freeze()
         }
+        dataEvents.release()
 
         frozenDataEvents.forEach { dataEvent ->
             when (dataEvent.type) {
@@ -109,8 +110,6 @@ class WearListener : WearableListenerService() {
                 DataEvent.TYPE_DELETED -> { Log.v(TAG, "Data deleted : " + dataEvent.dataItem.toString()) }
                 else -> { Log.e(TAG, "Unknown data event Type = " + dataEvent.type) }
             }
-            /** Release dataEvents after processing them */
-            dataEvents.release()
         }
     }
 

@@ -44,21 +44,91 @@
     <string name="link_website">https://amoledwatchfaces.com/</string>
 
     <string name="toast_searching">Searching for wearable devices…</string>
-    <string name="toast_check_wearable">Please check your wearable device"</string>
+    <string name="toast_check_wearable">Please check your wearable device</string>
     <string name="toast_fail">Node request failed to return any results.</string>
     <string name="toast_no_devices">No wearable devices found…</string>
     <string name="toast_wearable_connected">Wearable connected:</string>
 
 
-    <string name="connected">
-        Your Wear OS device is connected but the wearable app is missing!
-        Just tap floating action button to install app to your watch device(s). Then set-up
-        Complication.
-    </string>
+    <string name="connected">Your Wear OS device is connected, but the wearable app is not installed yet. Tap your watch chip above to open Google Play on your watch, then set up the complication.</string>
 
     <string name="no_devices">Please check your wearable connection and refresh the app.</string>
     <string name="note_text">If for some reason it is not possible to set up complication, contact us at:</string>
     <string name="uninstall">IMPORTANT!\nBoth phone and wear apps need to be installed for the complication to work properly!</string>
 
     <string name="check_portfolio">Explore all our watch faces on Google Play:</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_about">About</string>
+
+    <!-- Wear OS Connection & Chips -->
+    <string name="watch_install_on_device">Install on %1$s</string>
+    <string name="watch_disconnected_tap_refresh">Disconnected · Tap to refresh</string>
+    <string name="watch_api_not_supported">Wearable API not supported</string>
+    <string name="watch_installed_on_devices">App is installed on your wear device(s):</string>
+    <string name="watch_frame">Watch Frame</string>
+
+    <!-- Top App Bar & Dialogs -->
+    <string name="dialog_portfolio_title">Developer Portfolio</string>
+    <string name="dialog_portfolio_message">Would you like to open the Google Play Store to view all watch faces and apps by amoledwatchfaces™?</string>
+    <string name="dialog_portfolio_positive">Open Play Store</string>
+    <string name="dialog_portfolio_negative">Cancel</string>
+    <string name="dialog_catalog_title">Watch Face Catalog</string>
+    <string name="dialog_catalog_message">Would you like to open the Watch Face Catalog app by amoledwatchfaces™?</string>
+    <string name="dialog_catalog_positive">Open</string>
+    <string name="explore_more_title">Explore our watch faces</string>
+    <string name="explore_more_desc">Browse our full Wear OS collection on Google Play or try watch faces with our Catalog app.</string>
+    <string name="catalog_app_cta">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">Browse &amp; try 210+ watch faces on your watch</string>
+    <string name="open_play_store">Open on Play Store</string>
+    <string name="in_app_update_downloaded">An app update has been downloaded.</string>
+    <string name="action_restart">Restart</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_section_service">Background Service &amp; Permissions</string>
+    <string name="settings_section_sync">Complication Sync</string>
+    <string name="settings_section_diagnostics">Diagnostics</string>
+    <string name="settings_bg_service_title">Background Service</string>
+    <string name="settings_bg_service_desc">Notifications Access required for live sync</string>
+    <string name="settings_bg_service_active">Active</string>
+    <string name="settings_bg_service_inactive">Permission needed</string>
+    <string name="settings_notifications_sync_title">Notifications Sync</string>
+    <string name="settings_notifications_sync_desc">Only for Phone Notifications Complication</string>
+    <string name="settings_filter_apps">Filter Apps</string>
+    <string name="settings_filter_apps_count">%1$d muted</string>
+    <string name="settings_media_sync_title">Media Playback Sync</string>
+    <string name="settings_media_sync_desc">Now Playing Complication support</string>
+    <string name="settings_calendar_sync_title">Calendar Events Sync</string>
+    <string name="settings_calendar_sync_desc">Upcoming Event &amp; Event Timer Complication</string>
+    <string name="settings_calendars_count">%1$d selected</string>
+    <string name="settings_crash_reports_desc">Help us identify and fix issues</string>
+    <string name="settings_select_calendars_title">Select calendars to sync</string>
+    <string name="settings_filter_apps_title">Filter App Notifications</string>
+    <string name="settings_select_all">Select All</string>
+    <string name="settings_unselect_all">Unselect All</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_enable">Enable</string>
+    <string name="action_not_now">Not now</string>
+
+    <!-- About Screen & Links -->
+    <string name="about_title">About Phone Battery Complication</string>
+    <string name="about_description">A lightweight Wear OS companion app by amoledwatchfaces™ that syncs your phone battery level, notifications, media playback, and upcoming calendar events directly to your watch complications.</string>
+    <string name="about_telegram_community">Telegram discussion</string>
+    <string name="about_telegram_description">Ask questions and share feedback with the community.</string>
+    <string name="about_join_discussion">Join discussion</string>
+    <string name="about_review_subtitle">Share your feedback on Google Play</string>
+    <string name="about_portfolio_title">More watch faces &amp; apps</string>
+    <string name="about_portfolio_subtitle">Explore our Google Play portfolio</string>
+    <string name="info_website">Website</string>
+    <string name="info_github" translatable="false">GitHub</string>
+    <string name="about_email_support">Email support</string>
+    <string name="about_telegram_announcements">Telegram announcements</string>
+    <string name="about_link_open_failed">Couldn’t open this link.</string>
+    <string name="about_facebook" translatable="false">Facebook</string>
+    <string name="about_x" translatable="false">X</string>
+    <string name="copyright" translatable="false">© 2026 amoledwatchfaces™\nAll Rights Reserved.</string>
+    <string name="pull_to_refresh_hint">Pull down to refresh watch connection</string>
 </resources>
