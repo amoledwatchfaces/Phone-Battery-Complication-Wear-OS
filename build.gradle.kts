@@ -14,8 +14,8 @@ plugins {
 buildscript {
 
     /** Set version for wear & mobile modules **/
-    extra.set("versionCode", 10000604)
-    extra.set("versionName", "6.0.4")
+    extra.set("versionCode", 10000605)
+    extra.set("versionName", "6.0.5")
 
     dependencies {
         classpath ("com.android.tools.build:gradle:9.5.3")

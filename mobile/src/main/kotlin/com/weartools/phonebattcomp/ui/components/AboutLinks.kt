@@ -49,7 +49,7 @@ import com.weartools.phonebattcomp.R
 
 private const val WEBSITE_HOST = "amoledwatchfaces.com"
 private const val WEBSITE = "https://$WEBSITE_HOST"
-private const val PRIVACY_URL = "$WEBSITE/privacy"
+private const val PRIVACY_URL = "$WEBSITE/apps/privacy/phonebatterycomplication"
 private const val SUPPORT_EMAIL = "support@amoledwatchfaces.com"
 private const val TELEGRAM_DISCUSSION = "https://t.me/amoledwatchfacesChat"
 private const val PLAY_STORE_DEV_URI = "market://dev?id=5591589606735981545"
@@ -184,7 +184,7 @@ internal fun AboutLinks(
                 index = 3,
                 count = rowCount,
                 title = stringResource(R.string.privacy),
-                subtitle = "$WEBSITE_HOST/privacy",
+                subtitle = "$WEBSITE_HOST/apps/privacy/phonebatterycomplication",
                 icon = Icons.Rounded.Policy,
                 showExternalIcon = true
             ) {

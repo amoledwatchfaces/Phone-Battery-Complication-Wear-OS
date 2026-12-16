@@ -39,7 +39,7 @@
     <string name="social_github">https://github.com/amoledwatchfaces</string>
     <string name="social_coffee">https://www.buymeacoffee.com/amoledwfs</string>
     <string name="social_twitter">https://twitter.com/amoledwfs</string>
-    <string name="link_privacy">https://amoledwatchfaces.com/privacy</string>
+    <string name="link_privacy" translatable="false">https://amoledwatchfaces.com/apps/privacy/phonebatterycomplication</string>
     <string name="link_guide">https://youtu.be/c8QJwh4NFbw</string>
     <string name="link_website">https://amoledwatchfaces.com/</string>
 
