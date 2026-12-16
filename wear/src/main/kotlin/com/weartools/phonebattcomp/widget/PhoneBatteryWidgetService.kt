@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import androidx.compose.remote.creation.compose.action.pendingIntentAction
+import androidx.compose.remote.creation.compose.action.rememberPendingIntentAction
 import androidx.compose.remote.creation.compose.capture.RemoteImageVector
 import androidx.compose.remote.creation.compose.capture.vectorResource
 import androidx.compose.remote.creation.compose.layout.RemoteAlignment
@@ -24,11 +24,10 @@ import androidx.compose.remote.creation.compose.shapes.RemoteCircleShape
 import androidx.compose.remote.creation.compose.state.rb
 import androidx.compose.remote.creation.compose.state.rc
 import androidx.compose.remote.creation.compose.state.rdp
-import androidx.compose.remote.creation.compose.state.rememberMutableRemoteFloat
 import androidx.compose.remote.creation.compose.state.rf
 import androidx.compose.remote.creation.compose.state.rs
+import androidx.compose.remote.creation.compose.text.RemoteTextOverflow
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.datastore.core.DataStore
 import androidx.glance.wear.AssociateWithGlanceWearWidget
 import androidx.glance.wear.GlanceWearWidget
@@ -159,14 +158,14 @@ fun PhoneBatteryWidgetContent(
                 .size(48.rdp)
                 .clip(RemoteCircleShape)
                 .clickable(
-                    pendingIntentAction { context ->
+                    rememberPendingIntentAction { context ->
                         val intent = Intent(context, MainActivity::class.java)
                         PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                     }
                 ),
             contentAlignment = RemoteAlignment.Center
         ){
-            val progress = rememberMutableRemoteFloat { (1F * batteryLevel / 100).rf }
+            val progress = (1F * batteryLevel / 100).rf
             RemoteCircularProgressIndicator(
                 colors = RemoteProgressIndicatorDefaults.colors(
                     indicatorBrush = RemoteBrush.solidColor(colorScheme.tertiary),
@@ -214,7 +213,7 @@ fun PhoneBatteryWidgetContent(
                 color = colorScheme.tertiary
             )
             RemoteText(
-                overflow = TextOverflow.Ellipsis,
+                overflow = RemoteTextOverflow.Ellipsis,
                 maxLines = 1,
                 text = chargeRemainingTime.rs,
                 style = RemoteMaterialTheme.typography.bodySmall,

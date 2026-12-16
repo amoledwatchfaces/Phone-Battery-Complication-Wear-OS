@@ -537,30 +537,7 @@ fun MainApp(
                     )
                 },
                 actions = {
-                    TooltipBox(
-                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
-                        tooltip = {
-                            PlainTooltip {
-                                Text(stringResource(R.string.open_play_store))
-                            }
-                        },
-                        state = rememberTooltipState()
-                    ) {
-                        IconButton(
-                            onClick = {
-                                context.openPlayStore()
-                            },
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Shop,
-                                contentDescription = stringResource(R.string.open_play_store),
-                                tint = colorScheme.onSurface
-                            )
-                        }
-                    }
-
-                    if (!isAboutScreen) {
+                    if (isAboutScreen) {
                         TooltipBox(
                             positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
                             tooltip = {
@@ -579,6 +556,29 @@ fun MainApp(
                                 Icon(
                                     imageVector = Icons.Rounded.Shop2,
                                     contentDescription = stringResource(R.string.dialog_portfolio_title),
+                                    tint = colorScheme.onSurface
+                                )
+                            }
+                        }
+                    } else {
+                        TooltipBox(
+                            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
+                            tooltip = {
+                                PlainTooltip {
+                                    Text(stringResource(R.string.open_play_store))
+                                }
+                            },
+                            state = rememberTooltipState()
+                        ) {
+                            IconButton(
+                                onClick = {
+                                    context.openPlayStore()
+                                },
+                                modifier = Modifier.size(40.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Shop,
+                                    contentDescription = stringResource(R.string.open_play_store),
                                     tint = colorScheme.onSurface
                                 )
                             }
