@@ -24,7 +24,6 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Shop2
 import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
@@ -59,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.google.android.gms.wearable.Node
 import com.weartools.phonebattcomp.MainViewModel
 import com.weartools.phonebattcomp.R
+import com.weartools.phonebattcomp.ui.components.AppAlertDialog
 import com.weartools.phonebattcomp.ui.components.ConnectedWatchChipRow
 import com.weartools.phonebattcomp.ui.components.ImageSwitchBox
 import com.weartools.phonebattcomp.utils.openCatalogApp
@@ -436,7 +436,7 @@ fun HomeScreen(
     }
 
     if (showPortfolioDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showPortfolioDialog = false },
             title = {
                 Text(
@@ -466,7 +466,7 @@ fun HomeScreen(
     }
 
     if (showCatalogDialog) {
-        AlertDialog(
+        AppAlertDialog(
             onDismissRequest = { showCatalogDialog = false },
             title = {
                 Text(

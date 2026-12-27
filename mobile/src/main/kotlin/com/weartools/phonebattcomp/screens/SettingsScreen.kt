@@ -70,6 +70,11 @@ import com.google.accompanist.permissions.isGranted
 import com.google.android.gms.wearable.Node
 import com.weartools.phonebattcomp.MainViewModel
 import com.weartools.phonebattcomp.R
+import com.weartools.phonebattcomp.ui.components.AppDialogShape
+import com.weartools.phonebattcomp.ui.components.appDialogBorder
+import com.weartools.phonebattcomp.ui.components.appDialogContainerColor
+import com.weartools.phonebattcomp.ui.components.appDialogProperties
+import com.weartools.phonebattcomp.ui.components.rememberCrossWindowBlurEnabled
 import com.weartools.phonebattcomp.data.UserPreferences
 import com.weartools.phonebattcomp.ui.components.ConnectedWatchChipRow
 import com.weartools.phonebattcomp.utils.askForNotificationAccess
@@ -428,19 +433,22 @@ fun SettingsScreen(
 
     // Calendar selection dialog
     if (openCalendars) {
+        val blurEnabled = rememberCrossWindowBlurEnabled()
         BasicAlertDialog(
             onDismissRequest = {
                 viewModel.changeCalendarContentObserver(true, context)
                 openCalendars = false
-            }
+            },
+            properties = appDialogProperties()
         ) {
             Surface(
                 modifier = Modifier
                     .wrapContentWidth()
                     .wrapContentHeight(),
-                shape = RoundedCornerShape(28.dp),
-                color = colorScheme.surfaceContainerHigh,
-                tonalElevation = 6.dp
+                shape = AppDialogShape,
+                color = appDialogContainerColor(),
+                border = appDialogBorder(),
+                tonalElevation = if (blurEnabled) 0.dp else 6.dp
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
                     Text(
@@ -508,16 +516,19 @@ fun SettingsScreen(
 
     // Crashlytics consent dialog
     if (showCrashlyticsDialog) {
+        val blurEnabled = rememberCrossWindowBlurEnabled()
         BasicAlertDialog(
-            onDismissRequest = { showCrashlyticsDialog = false }
+            onDismissRequest = { showCrashlyticsDialog = false },
+            properties = appDialogProperties()
         ) {
             Surface(
                 modifier = Modifier
                     .wrapContentWidth()
                     .wrapContentHeight(),
-                shape = RoundedCornerShape(28.dp),
-                color = colorScheme.surfaceContainerHigh,
-                tonalElevation = 6.dp
+                shape = AppDialogShape,
+                color = appDialogContainerColor(),
+                border = appDialogBorder(),
+                tonalElevation = if (blurEnabled) 0.dp else 6.dp
             ) {
                 Column(modifier = Modifier.padding(24.dp)) {
                     Text(
@@ -564,16 +575,19 @@ fun SettingsScreen(
         }
         val allSelected = installedApps.isNotEmpty() && installedApps.none { tempDisabledApps.contains(it.packageName) }
 
+        val blurEnabled = rememberCrossWindowBlurEnabled()
         BasicAlertDialog(
-            onDismissRequest = { openAppFilter = false }
+            onDismissRequest = { openAppFilter = false },
+            properties = appDialogProperties()
         ) {
             Surface(
                 modifier = Modifier
                     .wrapContentWidth()
                     .wrapContentHeight(),
-                shape = RoundedCornerShape(28.dp),
-                color = colorScheme.surfaceContainerHigh,
-                tonalElevation = 6.dp
+                shape = AppDialogShape,
+                color = appDialogContainerColor(),
+                border = appDialogBorder(),
+                tonalElevation = if (blurEnabled) 0.dp else 6.dp
             ) {
                 Column(
                     modifier = Modifier
