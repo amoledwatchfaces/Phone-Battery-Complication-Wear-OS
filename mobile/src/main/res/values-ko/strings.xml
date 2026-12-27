@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phone Battery Complication</string>
+    <string name="wear_os_watch_face">Wear OS용</string>
+    <string name="info">정보</string>
+    <string name="note">참고</string>
+    <string name="welcome">환영합니다!</string>
+    <string name="intro">이 컴패니언 앱은 휴대전화 배터리 잔량을 워치로 직접 전송합니다.</string>
+    <string name="installation_guides">설정 가이드</string>
+    <string name="install_to_wearable">워치에 설치</string>
+    <string name="dev_page">amoledwatchfaces™ – 개발자 페이지</string>
+    <string name="privacy">개인정보처리방침</string>
+    <string name="feedback">피드백</string>
+    <string name="liked_watch_face">컴플리케이션 앱이 마음에 드셨나요?</string>
+    <string name="leave_review">리뷰 작성</string>
+    <string name="follow_us">팔로우하기</string>
+    <string name="support_us">개발 후원하기</string>
+    <string name="version">버전</string>
+    <string name="calendars">동기화된 캘린더</string>
+    <string name="crash_reports">오류 보고서</string>
+    <string name="crashlytics_title">앱 개선 돕기</string>
+    <string name="crashlytics_message">오류 보고서를 활성화하면 문제를 더 빠르게 파악하고 해결하는 데 도움이 됩니다. 보고서는 익명이며 개인정보를 포함하지 않습니다.</string>
+    <string name="toast_searching">웨어러블 기기 검색 중…</string>
+    <string name="toast_check_wearable">웨어러블 기기를 확인해 주세요</string>
+    <string name="toast_fail">연결된 기기 정보를 불러오지 못했습니다.</string>
+    <string name="toast_no_devices">웨어러블 기기를 찾을 수 없습니다…</string>
+    <string name="toast_wearable_connected">웨어러블 연결됨:</string>
+    <string name="connected">Wear OS 워치가 연결되었지만 워치 앱이 아직 설치되지 않았습니다. 위 워치 칩을 탭해 워치에서 Google Play를 여세요.</string>
+    <string name="no_devices">워치 연결 상태를 확인한 후 앱을 새로고침해 주세요.</string>
+    <string name="note_text">컴플리케이션 설정에 문제가 있다면 아래로 문의해 주세요:</string>
+    <string name="uninstall">중요!\n컴플리케이션이 정상 작동하려면 휴대전화와 워치 앱이 모두 설치되어 있어야 합니다!</string>
+    <string name="check_portfolio">Google Play에서 모든 워치페이스 둘러보기:</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">홈</string>
+    <string name="nav_settings">설정</string>
+    <string name="nav_about">정보</string>
+
+    <!-- Wear OS Connection & Chips -->
+    <string name="watch_install_on_device">%1$s에 설치</string>
+    <string name="watch_disconnected_tap_refresh">연결 끊김 · 탭하여 새로고침</string>
+    <string name="watch_api_not_supported">Wearable API 미지원</string>
+    <string name="watch_installed_on_devices">워치에 앱이 설치되어 있습니다:</string>
+    <string name="watch_frame">워치 프레임</string>
+
+    <!-- Top App Bar & Dialogs -->
+    <string name="dialog_portfolio_title">개발자 포트폴리오</string>
+    <string name="dialog_portfolio_message">Google Play 스토어를 열어 amoledwatchfaces™의 모든 워치페이스와 앱을 확인하시겠습니까?</string>
+    <string name="dialog_portfolio_positive">Play 스토어 열기</string>
+    <string name="dialog_portfolio_negative">취소</string>
+    <string name="dialog_catalog_title">Watch Face Catalog</string>
+    <string name="dialog_catalog_message">amoledwatchfaces™의 Watch Face Catalog 앱을 여시겠습니까?</string>
+    <string name="dialog_catalog_positive">열기</string>
+    <string name="explore_more_title">워치페이스 둘러보기</string>
+    <string name="explore_more_desc">Google Play에서 전체 Wear OS 컬렉션을 둘러보거나 Catalog 앱으로 워치페이스를 체험해 보세요.</string>
+    <string name="catalog_app_cta">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">210개 이상의 워치페이스를 워치에서 둘러보고 체험</string>
+    <string name="open_play_store">Play 스토어에서 열기</string>
+    <string name="in_app_update_downloaded">앱 업데이트가 다운로드되었습니다.</string>
+    <string name="action_restart">다시 시작</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_section_service">백그라운드 서비스 및 권한</string>
+    <string name="settings_section_sync">컴플리케이션 동기화</string>
+    <string name="settings_section_diagnostics">진단</string>
+    <string name="settings_bg_service_title">백그라운드 서비스</string>
+    <string name="settings_bg_service_desc">실시간 동기화를 위해 알림 접근 권한이 필요합니다</string>
+    <string name="settings_bg_service_active">활성</string>
+    <string name="settings_bg_service_inactive">권한 필요</string>
+    <string name="settings_notifications_sync_title">알림 동기화</string>
+    <string name="settings_notifications_sync_desc">휴대전화 알림 컴플리케이션 전용</string>
+    <string name="settings_filter_apps">앱 필터</string>
+    <string name="settings_filter_apps_count">%1$d개 음소거됨</string>
+    <string name="settings_media_sync_title">미디어 재생 동기화</string>
+    <string name="settings_media_sync_desc">현재 재생 중 컴플리케이션 지원</string>
+    <string name="settings_calendar_sync_title">캘린더 일정 동기화</string>
+    <string name="settings_calendar_sync_desc">예정된 일정 및 이벤트 타이머 컴플리케이션</string>
+    <string name="settings_calendars_count">%1$d개 선택됨</string>
+    <string name="settings_crash_reports_desc">문제 파악 및 수정에 도움을 주세요</string>
+    <string name="settings_select_calendars_title">동기화할 캘린더 선택</string>
+    <string name="settings_filter_apps_title">앱 알림 필터</string>
+    <string name="settings_select_all">모두 선택</string>
+    <string name="settings_unselect_all">선택 해제</string>
+    <string name="action_confirm">확인</string>
+    <string name="action_dismiss">닫기</string>
+    <string name="action_enable">활성화</string>
+    <string name="action_not_now">나중에</string>
+
+    <!-- About Screen & Links -->
+    <string name="about_title">Phone Battery Complication 정보</string>
+    <string name="about_description">amoledwatchfaces™의 가벼운 Wear OS 컴패니언 앱으로, 휴대전화 배터리 잔량, 알림, 미디어 재생 정보 및 예정된 캘린더 일정을 워치 컴플리케이션에 직접 동기화합니다.</string>
+    <string name="about_telegram_community">Telegram 커뮤니티</string>
+    <string name="about_telegram_description">커뮤니티에 질문하고 피드백을 공유해 보세요.</string>
+    <string name="about_join_discussion">토론 참여하기</string>
+    <string name="about_review_subtitle">Google Play에 의견을 남겨주세요</string>
+    <string name="about_portfolio_title">더 많은 워치페이스 및 앱</string>
+    <string name="about_portfolio_subtitle">Google Play 포트폴리오 둘러보기</string>
+    <string name="info_website">웹사이트</string>
+    <string name="about_email_support">이메일 지원</string>
+    <string name="about_telegram_announcements">Telegram 공지</string>
+    <string name="about_link_open_failed">링크를 열 수 없습니다.</string>
+    <string name="pull_to_refresh_hint">아래로 당겨 워치 연결 새로고침</string>
+</resources>

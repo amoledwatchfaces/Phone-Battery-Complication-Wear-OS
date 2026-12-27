@@ -34,14 +34,15 @@ fun Context.openCatalogApp() {
         startActivity(launchIntent)
         return
     }
+    val referrer = Uri.encode("utm_source=phone_battery_mobile&utm_medium=cross_sell&utm_campaign=phone_battery")
     try {
         startActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$catalogPackage"))
+            Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$catalogPackage&referrer=$referrer"))
                 .setPackage("com.android.vending")
         )
     } catch (e: ActivityNotFoundException) {
         startActivity(
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$catalogPackage"))
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$catalogPackage&referrer=$referrer"))
         )
     }
 }

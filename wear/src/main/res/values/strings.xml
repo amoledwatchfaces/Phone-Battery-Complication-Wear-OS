@@ -93,4 +93,6 @@
 
     <string name="check_your_phone">Check your phone</string>
     <string name="check_your_phone_failure">Phone can\'t be reached</string>
+    <string name="catalog_app_title">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">210+ watch faces</string>
 </resources>

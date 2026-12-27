@@ -112,7 +112,7 @@ android {
 }
 
 dependencies {
-    val composeBom = platform ("androidx.compose:compose-bom:2026.03.00")
+    val composeBom = platform ("androidx.compose:compose-bom:2026.12.00")
 
     // Wear OS
     implementation ("com.google.android.gms:play-services-wearable:20.0.1")

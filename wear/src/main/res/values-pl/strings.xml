@@ -19,4 +19,6 @@
     <string name="tomorrow">Jutro</string>
 
     <string name="no_notifications">Brak powiadomień</string>
+    <string name="catalog_app_title">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">210+ tarcz</string>
 </resources>

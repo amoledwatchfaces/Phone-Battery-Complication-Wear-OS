@@ -1,10 +1,15 @@
 package com.weartools.phonebattcomp.presentation
 
+import android.net.Uri
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ContactSupport
 import androidx.compose.material.icons.outlined.Info
@@ -17,12 +22,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
@@ -32,6 +40,7 @@ import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
 import androidx.wear.compose.foundation.rotary.rotaryScrollable
 import androidx.wear.compose.material3.ButtonDefaults
 import androidx.wear.compose.material3.EdgeButton
+import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.Icon
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.ListSubHeader
@@ -356,6 +365,47 @@ fun MainScreen(
                         Text(text = stringResource(id = R.string.type_icon))
                     } else
                         Text(text = stringResource(id = R.string.type_photo))
+                }
+            )
+        }
+        item {
+            FilledTonalButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .transformedHeight(this, transformationSpec),
+                transformation = SurfaceTransformation(transformationSpec),
+                onClick = {
+                    val referrer = Uri.encode("utm_source=wear_utility&utm_medium=cross_sell&utm_campaign=phone_battery")
+                    viewModel.openLinkOnPhone(
+                        "https://play.google.com/store/apps/details?id=com.amoledwatchfaces.catalog&referrer=$referrer"
+                    ) { success ->
+                        confirmationState = success
+                        showConfirmation = true
+                    }
+                },
+                icon = {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_catalog_app),
+                        contentDescription = stringResource(id = R.string.catalog_app_title),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                    )
+                },
+                label = {
+                    Text(
+                        text = stringResource(id = R.string.catalog_app_title),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                secondaryLabel = {
+                    Text(
+                        text = stringResource(id = R.string.catalog_app_subtitle),
+                        maxLines = 1,
+                        modifier = Modifier.basicMarquee()
+                    )
                 }
             )
         }

@@ -138,7 +138,9 @@ fun HomeScreen(
             }
 
             item {
-                ImageSwitchBox()
+                ImageSwitchBox(
+                    watchDisplayName = activeNode?.displayName ?: connectedNodesList.firstOrNull()?.displayName
+                )
             }
 
             // Welcome & Watch Connection Status Card

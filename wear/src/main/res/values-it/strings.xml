@@ -18,4 +18,6 @@
     <string name="now">Ora</string>
     <string name="today">Oggi</string>
     <string name="tomorrow">Domani</string>
+    <string name="catalog_app_title">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">210+ quadranti</string>
 </resources>

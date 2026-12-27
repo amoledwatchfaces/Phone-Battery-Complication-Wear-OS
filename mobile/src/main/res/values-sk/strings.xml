@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phone Battery Complication</string>
+    <string name="wear_os_watch_face">pre Wear OS</string>
+    <string name="info">O aplikácii</string>
+    <string name="note">Poznámka</string>
+    <string name="welcome">Vitajte!</string>
+    <string name="intro">Táto sprievodná aplikácia posiela úroveň batérie vášho telefónu priamo do hodiniek.</string>
+    <string name="installation_guides">Návod na nastavenie</string>
+    <string name="install_to_wearable">Inštalovať do hodiniek</string>
+    <string name="dev_page">amoledwatchfaces™ – stránka vývojára</string>
+    <string name="privacy">Ochrana súkromia</string>
+    <string name="feedback">Spätná väzba</string>
+    <string name="liked_watch_face">Páči sa vám naša aplikácia?</string>
+    <string name="leave_review">Napísať recenziu</string>
+    <string name="follow_us">Sledujte nás</string>
+    <string name="support_us">Podporte našu prácu</string>
+    <string name="version">Verzia</string>
+    <string name="calendars">Synchronizované kalendáre</string>
+    <string name="crash_reports">Hlásenia o pádoch</string>
+    <string name="crashlytics_title">Pomôžte vylepšiť aplikáciu</string>
+    <string name="crashlytics_message">Povoľte hlásenia o pádoch, aby sme mohli rýchlejšie nájsť a opraviť chyby. Hlásenia sú anonymné a neobsahujú osobné údaje.</string>
+    <string name="toast_searching">Hľadajú sa hodinky…</string>
+    <string name="toast_check_wearable">Skontrolujte prosím svoje hodinky</string>
+    <string name="toast_fail">Zisťovanie pripojených zariadení nevrátilo žiadne výsledky.</string>
+    <string name="toast_no_devices">Nenašli sa žiadne hodinky…</string>
+    <string name="toast_wearable_connected">Hodinky pripojené:</string>
+    <string name="connected">Vaše hodinky Wear OS sú pripojené, ale aplikácia v hodinkách ešte nie je nainštalovaná. Ťuknite na čip hodiniek vyššie pre otvorenie Google Play.</string>
+    <string name="no_devices">Skontrolujte pripojenie hodiniek a obnovte aplikáciu.</string>
+    <string name="note_text">Ak sa vám nepodarí nastaviť komplikáciu, kontaktujte nás na:</string>
+    <string name="uninstall">DÔLEŽITÉ!\nPre správne fungovanie komplikácie musia byť nainštalované obe aplikácie (v telefóne aj v hodinkách)!</string>
+    <string name="check_portfolio">Objavte všetky naše ciferníky na Google Play:</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Domov</string>
+    <string name="nav_settings">Nastavenia</string>
+    <string name="nav_about">O aplikácii</string>
+
+    <!-- Wear OS Connection & Chips -->
+    <string name="watch_install_on_device">Inštalovať na %1$s</string>
+    <string name="watch_disconnected_tap_refresh">Odpojené · Ťuknutím obnovíte</string>
+    <string name="watch_api_not_supported">Wearable API nie je podporované</string>
+    <string name="watch_installed_on_devices">Aplikácia je nainštalovaná na vašich hodinkách:</string>
+    <string name="watch_frame">Rám hodiniek</string>
+
+    <!-- Top App Bar & Dialogs -->
+    <string name="dialog_portfolio_title">Portfólio vývojára</string>
+    <string name="dialog_portfolio_message">Chcete otvoriť Obchod Google Play a pozrieť si všetky ciferníky a aplikácie od amoledwatchfaces™?</string>
+    <string name="dialog_portfolio_positive">Otvoriť Obchod Play</string>
+    <string name="dialog_portfolio_negative">Zrušiť</string>
+    <string name="dialog_catalog_title">Watch Face Catalog</string>
+    <string name="dialog_catalog_message">Chcete otvoriť aplikáciu Watch Face Catalog od amoledwatchfaces™?</string>
+    <string name="dialog_catalog_positive">Otvoriť</string>
+    <string name="explore_more_title">Objavte naše ciferníky</string>
+    <string name="explore_more_desc">Prezrite si celú našu kolekciu pre Wear OS na Google Play alebo vyskúšajte ciferníky cez našu aplikáciu Catalog.</string>
+    <string name="catalog_app_cta">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">Prezrite a vyskúšajte 210+ ciferníkov na svojich hodinkách</string>
+    <string name="open_play_store">Otvoriť v Obchode Play</string>
+    <string name="in_app_update_downloaded">Aktualizácia aplikácie bola stiahnutá.</string>
+    <string name="action_restart">Reštartovať</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_section_service">Služba na pozadí a povolenia</string>
+    <string name="settings_section_sync">Synchronizácia komplikácií</string>
+    <string name="settings_section_diagnostics">Diagnostika</string>
+    <string name="settings_bg_service_title">Služba na pozadí</string>
+    <string name="settings_bg_service_desc">Pre živú synchronizáciu je potrebný prístup k upozorneniam</string>
+    <string name="settings_bg_service_active">Aktívna</string>
+    <string name="settings_bg_service_inactive">Vyžaduje povolenie</string>
+    <string name="settings_notifications_sync_title">Synchronizácia upozornení</string>
+    <string name="settings_notifications_sync_desc">Len pre komplikáciu Upozornenia z telefónu</string>
+    <string name="settings_filter_apps">Filtrovať aplikácie</string>
+    <string name="settings_filter_apps_count">Stlmených: %1$d</string>
+    <string name="settings_media_sync_title">Synchronizácia médií</string>
+    <string name="settings_media_sync_desc">Podpora pre komplikáciu Práve hrá</string>
+    <string name="settings_calendar_sync_title">Synchronizácia kalendára</string>
+    <string name="settings_calendar_sync_desc">Komplikácie Najbližšia udalosť a Časovač</string>
+    <string name="settings_calendars_count">Vybraných: %1$d</string>
+    <string name="settings_crash_reports_desc">Pomôžte nám nájsť a opraviť chyby</string>
+    <string name="settings_select_calendars_title">Vyberte kalendáre</string>
+    <string name="settings_filter_apps_title">Filtrovať upozornenia aplikácií</string>
+    <string name="settings_select_all">Vybrať všetko</string>
+    <string name="settings_unselect_all">Zrušiť výber</string>
+    <string name="action_confirm">Potvrdiť</string>
+    <string name="action_dismiss">Zavrieť</string>
+    <string name="action_enable">Povoliť</string>
+    <string name="action_not_now">Teraz nie</string>
+
+    <!-- About Screen & Links -->
+    <string name="about_title">O aplikácii Phone Battery Complication</string>
+    <string name="about_description">Ľahká sprievodná aplikácia pre Wear OS od amoledwatchfaces™, ktorá synchronizuje batériu telefónu, upozornenia, prehrávanie médií a najbližšie udalosti z kalendára priamo do komplikácií hodiniek.</string>
+    <string name="about_telegram_community">Diskusia na Telegrame</string>
+    <string name="about_telegram_description">Pýtaj sa a zdieľaj spätnú väzbu s komunitou.</string>
+    <string name="about_join_discussion">Pridať sa do diskusie</string>
+    <string name="about_review_subtitle">Podeľte sa o svoj názor na Google Play</string>
+    <string name="about_portfolio_title">Viac ciferníkov a aplikácií</string>
+    <string name="about_portfolio_subtitle">Prezrite si naše portfólio na Google Play</string>
+    <string name="info_website">Webstránka</string>
+    <string name="about_email_support">Napísať na podporu</string>
+    <string name="about_telegram_announcements">Oznámenia na Telegrame</string>
+    <string name="about_link_open_failed">Tento odkaz sa nepodarilo otvoriť.</string>
+    <string name="pull_to_refresh_hint">Potiahnutím nadol obnovíte pripojenie hodiniek</string>
+</resources>

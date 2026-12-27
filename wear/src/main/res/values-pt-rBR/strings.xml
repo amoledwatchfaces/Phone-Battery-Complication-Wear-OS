@@ -17,4 +17,6 @@
   <string name="now">Agora</string>
   <string name="today">Hoje</string>
   <string name="tomorrow">Amanhã</string>
+    <string name="catalog_app_title">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">210+ mostradores</string>
 </resources>

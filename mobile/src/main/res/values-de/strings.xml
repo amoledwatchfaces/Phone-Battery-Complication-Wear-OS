@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phone Battery Complication</string>
+    <string name="wear_os_watch_face">für Wear OS</string>
+    <string name="info">Über</string>
+    <string name="note">Hinweis</string>
+    <string name="welcome">Willkommen!</string>
+    <string name="intro">Diese Begleit-App sendet den Akkustand deines Smartphones direkt an deine Uhr.</string>
+    <string name="installation_guides">Einrichtungsanleitung</string>
+    <string name="install_to_wearable">Auf der Uhr installieren</string>
+    <string name="dev_page">amoledwatchfaces™ – Entwicklerseite</string>
+    <string name="privacy">Datenschutzerklärung</string>
+    <string name="feedback">Feedback</string>
+    <string name="liked_watch_face">Gefällt dir unsere Komplikations-App?</string>
+    <string name="leave_review">Bewertung schreiben</string>
+    <string name="follow_us">Folge uns</string>
+    <string name="support_us">Unterstütze unsere Arbeit</string>
+    <string name="version">Version</string>
+    <string name="calendars">Synchronisierte Kalender</string>
+    <string name="crash_reports">Absturzberichte</string>
+    <string name="crashlytics_title">App verbessern helfen</string>
+    <string name="crashlytics_message">Aktiviere Absturzberichte, damit wir Probleme schneller erkennen und beheben können. Die Berichte sind anonym und enthalten keine persönlichen Daten.</string>
+    <string name="toast_searching">Suche nach Wearable-Geräten…</string>
+    <string name="toast_check_wearable">Bitte überprüfe dein Wearable-Gerät</string>
+    <string name="toast_fail">Geräteabfrage lieferte keine Ergebnisse.</string>
+    <string name="toast_no_devices">Keine Wearable-Geräte gefunden…</string>
+    <string name="toast_wearable_connected">Wearable verbunden:</string>
+    <string name="connected">Dein Wear OS-Gerät ist verbunden, aber die Uhr-App ist noch nicht installiert. Tippe oben auf deine Uhr, um Google Play auf der Uhr zu öffnen.</string>
+    <string name="no_devices">Bitte überprüfe die Verbindung zu deiner Uhr und aktualisiere die App.</string>
+    <string name="note_text">Falls sich die Komplikation nicht einrichten lässt, kontaktiere uns unter:</string>
+    <string name="uninstall">WICHTIG!\nSowohl die Smartphone- als auch die Uhr-App müssen installiert sein, damit die Komplikation funktioniert!</string>
+    <string name="check_portfolio">Entdecke alle unsere Zifferblätter auf Google Play:</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Start</string>
+    <string name="nav_settings">Einstellungen</string>
+    <string name="nav_about">Über</string>
+
+    <!-- Wear OS Connection & Chips -->
+    <string name="watch_install_on_device">Auf %1$s installieren</string>
+    <string name="watch_disconnected_tap_refresh">Getrennt · Zum Aktualisieren tippen</string>
+    <string name="watch_api_not_supported">Wearable API nicht unterstützt</string>
+    <string name="watch_installed_on_devices">App ist auf deiner Uhr installiert:</string>
+    <string name="watch_frame">Uhrenrahmen</string>
+
+    <!-- Top App Bar & Dialogs -->
+    <string name="dialog_portfolio_title">Entwickler-Portfolio</string>
+    <string name="dialog_portfolio_message">Möchtest du Google Play öffnen, um alle Zifferblätter und Apps von amoledwatchfaces™ anzusehen?</string>
+    <string name="dialog_portfolio_positive">Play Store öffnen</string>
+    <string name="dialog_portfolio_negative">Abbrechen</string>
+    <string name="dialog_catalog_title">Watch Face Catalog</string>
+    <string name="dialog_catalog_message">Möchtest du die App Watch Face Catalog von amoledwatchfaces™ öffnen?</string>
+    <string name="dialog_catalog_positive">Öffnen</string>
+    <string name="explore_more_title">Entdecke unsere Zifferblätter</string>
+    <string name="explore_more_desc">Entdecke unsere gesamte Wear OS-Kollektion auf Google Play oder probiere Zifferblätter mit unserer Catalog-App aus.</string>
+    <string name="catalog_app_cta">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">Über 210 Zifferblätter durchstöbern &amp; auf deiner Uhr testen</string>
+    <string name="open_play_store">In Google Play öffnen</string>
+    <string name="in_app_update_downloaded">Ein App-Update wurde heruntergeladen.</string>
+    <string name="action_restart">Neu starten</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_section_service">Hintergrunddienst &amp; Berechtigungen</string>
+    <string name="settings_section_sync">Komplikations-Sync</string>
+    <string name="settings_section_diagnostics">Diagnose</string>
+    <string name="settings_bg_service_title">Hintergrunddienst</string>
+    <string name="settings_bg_service_desc">Benachrichtigungszugriff für Live-Sync erforderlich</string>
+    <string name="settings_bg_service_active">Aktiv</string>
+    <string name="settings_bg_service_inactive">Berechtigung erforderlich</string>
+    <string name="settings_notifications_sync_title">Benachrichtigungs-Sync</string>
+    <string name="settings_notifications_sync_desc">Nur für die Telefon-Benachrichtigungen-Komplikation</string>
+    <string name="settings_filter_apps">Apps filtern</string>
+    <string name="settings_filter_apps_count">%1$d stummgeschaltet</string>
+    <string name="settings_media_sync_title">Medienwiedergabe-Sync</string>
+    <string name="settings_media_sync_desc">Unterstützung für „Aktuelle Wiedergabe“</string>
+    <string name="settings_calendar_sync_title">Kalendertermine-Sync</string>
+    <string name="settings_calendar_sync_desc">Komplikationen für nächsten Termin &amp; Event-Timer</string>
+    <string name="settings_calendars_count">%1$d ausgewählt</string>
+    <string name="settings_crash_reports_desc">Hilf uns, Probleme zu erkennen und zu beheben</string>
+    <string name="settings_select_calendars_title">Kalender für Sync auswählen</string>
+    <string name="settings_filter_apps_title">App-Benachrichtigungen filtern</string>
+    <string name="settings_select_all">Alle auswählen</string>
+    <string name="settings_unselect_all">Auswahl aufheben</string>
+    <string name="action_confirm">Bestätigen</string>
+    <string name="action_dismiss">Schließen</string>
+    <string name="action_enable">Aktivieren</string>
+    <string name="action_not_now">Nicht jetzt</string>
+
+    <!-- About Screen & Links -->
+    <string name="about_title">Über Phone Battery Complication</string>
+    <string name="about_description">Eine schlanke Wear OS-Begleit-App von amoledwatchfaces™, die Akkustand, Benachrichtigungen, Medienwiedergabe und kommende Kalendertermine direkt mit deinen Uhr-Komplikationen synchronisiert.</string>
+    <string name="about_telegram_community">Telegram-Diskussion</string>
+    <string name="about_telegram_description">Stelle Fragen und teile dein Feedback mit der Community.</string>
+    <string name="about_join_discussion">Diskussion beitreten</string>
+    <string name="about_review_subtitle">Teile dein Feedback auf Google Play</string>
+    <string name="about_portfolio_title">Mehr Zifferblätter &amp; Apps</string>
+    <string name="about_portfolio_subtitle">Entdecke unser Google Play-Portfolio</string>
+    <string name="info_website">Website</string>
+    <string name="about_email_support">E-Mail-Support</string>
+    <string name="about_telegram_announcements">Telegram-Ankündigungen</string>
+    <string name="about_link_open_failed">Dieser Link konnte nicht geöffnet werden.</string>
+    <string name="pull_to_refresh_hint">Nach unten ziehen, um die Verbindung zu aktualisieren</string>
+</resources>

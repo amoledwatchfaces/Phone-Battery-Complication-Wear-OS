@@ -73,4 +73,6 @@
     <!-- Material Symbols & Charging Symbol -->
     <string name="pbc_material_symbols">Materialsymbole</string>
     <string name="charging_symbol_inside_icon">Ladezeichen im Symbol</string>
+    <string name="catalog_app_title">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">210+ Zifferblätter</string>
 </resources>

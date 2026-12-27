@@ -4,14 +4,13 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,10 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -45,12 +44,16 @@ import coil.imageLoader
 import coil.request.CachePolicy
 import coil.request.ImageRequest
 import com.weartools.phonebattcomp.R
+import com.weartools.phonebattcomp.data.WatchFrameRepository
+import com.weartools.phonebattcomp.data.WatchFrameSpec
+import com.weartools.phonebattcomp.data.resolveWatchFrame
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun ImageSwitchBox(
+    watchDisplayName: String? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -63,6 +66,24 @@ fun ImageSwitchBox(
             "https://amoledwatchfaces.com/assets/appIcons/phonebattcomp_5.webp"
         )
     }
+
+    var watchFrames by remember { mutableStateOf<List<WatchFrameSpec>>(emptyList()) }
+    LaunchedEffect(Unit) {
+        val repo = WatchFrameRepository(context.applicationContext)
+        val cached = repo.loadCachedFrames()
+        if (cached.isNotEmpty()) watchFrames = cached
+        val latest = repo.getFrames()
+        if (latest.isNotEmpty()) watchFrames = latest
+    }
+
+    val activeFrame = remember(watchFrames, watchDisplayName) {
+        if (watchDisplayName.isNullOrBlank()) {
+            WatchFrameSpec.DEFAULT_LUNA
+        } else {
+            resolveWatchFrame(frames = watchFrames, displayName = watchDisplayName)
+        }
+    }
+    val frameVisual = rememberWatchFrameVisual(activeFrame)
 
     var currentImageIndex by remember { mutableIntStateOf(0) }
     var cycleResetKey by remember { mutableIntStateOf(0) }
@@ -84,7 +105,6 @@ fun ImageSwitchBox(
         }
     }
 
-    // Preload all preview images
     LaunchedEffect(images) {
         images.forEach { url ->
             val request = ImageRequest.Builder(context.applicationContext)
@@ -95,7 +115,6 @@ fun ImageSwitchBox(
         }
     }
 
-    // Auto-cycle every 3 seconds, resetting after any manual tap/swipe
     LaunchedEffect(cycleResetKey) {
         while (true) {
             delay(3000L.milliseconds)
@@ -108,7 +127,7 @@ fun ImageSwitchBox(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .widthIn(max = 360.dp)
                 .fillMaxWidth(0.86f)
@@ -120,6 +139,7 @@ fun ImageSwitchBox(
                     advanceImage(1)
                 }
                 .pointerInput(Unit) {
+                    val threshold = 24.dp.toPx()
                     var totalDragX = 0f
                     var handledSwipe = false
                     detectHorizontalDragGestures(
@@ -129,7 +149,7 @@ fun ImageSwitchBox(
                         },
                         onHorizontalDrag = { change, dragAmount ->
                             totalDragX += dragAmount
-                            if (!handledSwipe && abs(totalDragX) > 64f) {
+                            if (!handledSwipe && abs(totalDragX) > threshold) {
                                 handledSwipe = true
                                 change.consume()
                                 if (totalDragX < 0f) {
@@ -143,9 +163,21 @@ fun ImageSwitchBox(
                 },
             contentAlignment = Alignment.Center
         ) {
+            val offsetXPx = frameVisual.offsetX * constraints.maxWidth
+            val offsetYPx = frameVisual.offsetY * constraints.maxHeight
+            WatchFrameOuterStroke(
+                visual = frameVisual,
+                offsetXPx = offsetXPx,
+                offsetYPx = offsetYPx
+            )
+
             Box(
                 modifier = Modifier
-                    .fillMaxSize(0.7234f)
+                    .graphicsLayer {
+                        translationX = offsetXPx
+                        translationY = offsetYPx
+                    }
+                    .fillMaxSize(frameVisual.screenFraction)
                     .clip(CircleShape)
                     .background(Color.Black),
                 contentAlignment = Alignment.Center
@@ -168,12 +200,8 @@ fun ImageSwitchBox(
                 }
             }
 
-            Image(
-                painter = if (isSystemInDarkTheme()) {
-                    painterResource(id = R.drawable.luna_crown_adjusted_dark_2)
-                } else {
-                    painterResource(id = R.drawable.luna_crown_adjusted_light_2)
-                },
+            WatchFrameOverlay(
+                visual = frameVisual,
                 contentDescription = stringResource(R.string.watch_frame),
                 modifier = Modifier.fillMaxSize()
             )

@@ -17,4 +17,6 @@
   <string name="now">지금</string>
   <string name="today">오늘</string>
   <string name="tomorrow">내일</string>
+    <string name="catalog_app_title">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">210개+ 워치페이스</string>
 </resources>

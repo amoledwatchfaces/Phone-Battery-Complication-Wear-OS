@@ -243,26 +243,17 @@ class MainViewModel @Inject constructor(
     }
 
     fun showRateDialog(context: Context) {
-        val activity = context.findActivity()
-        viewModelScope.launch {
-            try {
-                if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
-                    val reviewManager = ReviewManagerFactory.create(activity)
-                    val reviewInfo = reviewManager.requestReviewFlow().await()
-                    if (!activity.isFinishing && !activity.isDestroyed) {
-                        reviewManager.launchReviewFlow(activity, reviewInfo).await()
-                    }
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "In-app review flow skipped: ${e.message}")
-            }
+        val pkg = context.packageName
+        val playIntent = Intent(Intent.ACTION_VIEW, "market://details?id=$pkg".toUri())
+            .setPackage("com.android.vending")
+        try {
+            context.startActivity(playIntent)
+        } catch (_: Exception) {
             runCatching {
                 context.startActivity(
                     Intent(
                         Intent.ACTION_VIEW,
-                        "market://details?id=${context.packageName}".toUri()
+                        "https://play.google.com/store/apps/details?id=$pkg".toUri()
                     )
                 )
             }

@@ -79,4 +79,6 @@
     <!-- Now Playing Complication -->
     <string name="now_playing_complication">Práve hraje</string>
     <string name="no_media">Žiadna hudba</string>
+    <string name="catalog_app_title">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">210+ ciferníkov</string>
 </resources>

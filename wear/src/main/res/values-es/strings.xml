@@ -72,4 +72,6 @@
     <string name="now">Ahora</string>
     <string name="today">Hoy</string>
     <string name="tomorrow">Mañana</string>
+    <string name="catalog_app_title">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">210+ esferas</string>
 </resources>

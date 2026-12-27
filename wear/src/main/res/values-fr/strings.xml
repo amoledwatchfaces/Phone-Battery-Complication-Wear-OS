@@ -18,4 +18,6 @@
   <string name="now">Maintenant</string>
   <string name="today">"Aujourd'hui"</string>
   <string name="tomorrow">Demain</string>
+    <string name="catalog_app_title">Watch Face Catalog</string>
+    <string name="catalog_app_subtitle">210+ cadrans</string>
 </resources>
