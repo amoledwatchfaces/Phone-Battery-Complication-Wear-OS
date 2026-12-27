@@ -197,6 +197,47 @@ fun MainScreen(
             )
         }
         item {
+            FilledTonalButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .transformedHeight(this, transformationSpec),
+                transformation = SurfaceTransformation(transformationSpec),
+                onClick = {
+                    val referrer = Uri.encode("utm_source=wear_utility&utm_medium=cross_sell&utm_campaign=phone_battery")
+                    viewModel.openLinkOnPhone(
+                        "https://play.google.com/store/apps/details?id=com.amoledwatchfaces.catalog&referrer=$referrer"
+                    ) { success ->
+                        confirmationState = success
+                        showConfirmation = true
+                    }
+                },
+                icon = {
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_catalog_app),
+                        contentDescription = stringResource(id = R.string.catalog_app_title),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                    )
+                },
+                label = {
+                    Text(
+                        text = stringResource(id = R.string.catalog_app_title),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                },
+                secondaryLabel = {
+                    Text(
+                        text = stringResource(id = R.string.catalog_app_subtitle),
+                        maxLines = 1,
+                        modifier = Modifier.basicMarquee()
+                    )
+                }
+            )
+        }
+        item {
             Row(
                 modifier = Modifier.padding(top = 12.dp).transformedHeight(this, transformationSpec)
             ) {
@@ -365,47 +406,6 @@ fun MainScreen(
                         Text(text = stringResource(id = R.string.type_icon))
                     } else
                         Text(text = stringResource(id = R.string.type_photo))
-                }
-            )
-        }
-        item {
-            FilledTonalButton(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .transformedHeight(this, transformationSpec),
-                transformation = SurfaceTransformation(transformationSpec),
-                onClick = {
-                    val referrer = Uri.encode("utm_source=wear_utility&utm_medium=cross_sell&utm_campaign=phone_battery")
-                    viewModel.openLinkOnPhone(
-                        "https://play.google.com/store/apps/details?id=com.amoledwatchfaces.catalog&referrer=$referrer"
-                    ) { success ->
-                        confirmationState = success
-                        showConfirmation = true
-                    }
-                },
-                icon = {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_catalog_app),
-                        contentDescription = stringResource(id = R.string.catalog_app_title),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(32.dp)
-                            .clip(CircleShape)
-                    )
-                },
-                label = {
-                    Text(
-                        text = stringResource(id = R.string.catalog_app_title),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                secondaryLabel = {
-                    Text(
-                        text = stringResource(id = R.string.catalog_app_subtitle),
-                        maxLines = 1,
-                        modifier = Modifier.basicMarquee()
-                    )
                 }
             )
         }
