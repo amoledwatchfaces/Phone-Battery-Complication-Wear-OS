@@ -141,12 +141,12 @@ dependencies {
     implementation ("androidx.compose.material:material-icons-extended")
 
     // Frosted glass backdrop blur
-    implementation ("dev.chrisbanes.haze:haze:2.2.0")
-    implementation ("dev.chrisbanes.haze:haze-blur:2.2.0")
-    implementation ("dev.chrisbanes.haze:haze-blur-materials:2.2.0")
+    implementation ("dev.chrisbanes.haze:haze:2.3.0")
+    implementation ("dev.chrisbanes.haze:haze-blur:2.3.0")
+    implementation ("dev.chrisbanes.haze:haze-blur-materials:2.3.0")
 
-    implementation ("androidx.activity:activity-ktx:1.13.0")
-    implementation ("androidx.core:core-ktx:1.19.1")
+    implementation ("androidx.activity:activity-ktx:1.13.1")
+    implementation ("androidx.core:core-ktx:1.20.0")
     implementation ("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
     implementation ("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
 

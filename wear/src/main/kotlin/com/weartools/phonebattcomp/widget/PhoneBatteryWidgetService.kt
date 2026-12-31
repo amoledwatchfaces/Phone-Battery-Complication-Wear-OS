@@ -202,6 +202,8 @@ fun PhoneBatteryWidgetContent(
         ) {
             // Row 1: Device Name
             RemoteText(
+                overflow = RemoteTextOverflow.Ellipsis,
+                maxLines = 1,
                 text = nodeName.rs,
                 style = RemoteMaterialTheme.typography.titleSmall,
                 color = colorScheme.secondaryDim

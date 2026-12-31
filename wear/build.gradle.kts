@@ -122,7 +122,7 @@ dependencies {
 
     // General compose dependencies
     implementation (composeBom)
-    implementation ("androidx.activity:activity-compose:1.13.0")
+    implementation ("androidx.activity:activity-compose:1.13.1")
     implementation ("androidx.compose.ui:ui:1.13.1")
     implementation ("androidx.compose.ui:ui-tooling-preview:1.13.1")
     implementation ("androidx.compose.material:material-icons-extended:1.7.8")
@@ -147,7 +147,7 @@ dependencies {
     debugImplementation ("androidx.compose.ui:ui-test-manifest:1.13.1")
 
     // Core
-    implementation ("androidx.core:core-ktx:1.19.1")
+    implementation ("androidx.core:core-ktx:1.20.0")
 
     // Lifecycle
     implementation ("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
@@ -179,15 +179,15 @@ dependencies {
     implementation ("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.11.0")
 
     // Wear OS Widgets & Remote Compose
-    implementation ("androidx.compose.remote:remote-creation-compose:1.0.0-alpha25")
-    implementation ("androidx.compose.remote:remote-core:1.0.0-alpha25")
-    implementation ("androidx.glance.wear:wear:1.0.0-alpha24")
-    implementation ("androidx.glance.wear:wear-core:1.0.0-alpha24")
-    implementation ("androidx.wear.compose.remote:remote-material3:1.0.0-alpha17")
+    implementation ("androidx.compose.remote:remote-creation-compose:1.0.0-alpha26")
+    implementation ("androidx.compose.remote:remote-core:1.0.0-alpha26")
+    implementation ("androidx.glance.wear:wear:1.0.0-alpha25")
+    implementation ("androidx.glance.wear:wear-core:1.0.0-alpha25")
+    implementation ("androidx.wear.compose.remote:remote-material3:1.0.0-alpha18")
 
     // Tooling for previews (optional, but recommended)
-    implementation ("androidx.glance.wear:wear-tooling-preview:1.0.0-alpha24")
-    implementation ("androidx.compose.remote:remote-tooling-preview:1.0.0-alpha25")
+    implementation ("androidx.glance.wear:wear-tooling-preview:1.0.0-alpha25")
+    implementation ("androidx.compose.remote:remote-tooling-preview:1.0.0-alpha26")
     implementation ("androidx.wear.tiles:tiles-tooling-preview:1.6.2")
     debugImplementation ("androidx.wear.tiles:tiles-renderer:1.6.2")
 
